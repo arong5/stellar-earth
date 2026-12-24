@@ -1,0 +1,16 @@
+{
+  "name": "stellar-earth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Three.js + MediaPipe gesture-controlled particle Earth with realtime capital weather.",
+  "scripts": {
+    "dev": "node serve.mjs",
+    "build": "node build.mjs",
+    "check": "node check.mjs",
+    "package": "node package-site.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

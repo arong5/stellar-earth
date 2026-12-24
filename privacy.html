@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#030711" />
+  <title>隐私说明 · 星环地球</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Segoe UI Variable", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 48px 20px; color: #dff8ff; background: radial-gradient(circle at 50% 0%, #12345a, transparent 38%), #030711; }
+    main { width: min(760px, 100%); margin: auto; padding: 36px; border: 1px solid rgba(112, 218, 255, .2); border-radius: 22px; background: rgba(5, 17, 32, .82); box-shadow: 0 30px 90px rgba(0, 0, 0, .5); }
+    h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 42px); letter-spacing: -.035em; }
+    h2 { margin: 30px 0 10px; color: #91eaff; font-size: 15px; letter-spacing: .08em; }
+    p, li { color: #94b2c2; font-size: 14px; line-height: 1.85; }
+    a { color: #81e8ff; }
+    .eyebrow { color: #60dff8; font-size: 10px; font-weight: 700; letter-spacing: .22em; }
+    .back { display: inline-block; margin-top: 28px; padding: 10px 14px; border: 1px solid rgba(112, 224, 255, .3); border-radius: 10px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">PRIVACY · GESTURE EARTH</p>
+    <h1>隐私说明</h1>
+    <p>最后更新：2026 年 9 月 15 日</p>
+    <h2>摄像头与手势识别</h2>
+    <p>只有在你主动点击“启用手势探索”并授权后，网页才会访问摄像头。视频帧由浏览器中的 MediaPipe Hands 实时处理，用于识别手掌旋转、握拳和张掌手势，不会上传或保存。</p>
+    <h2>天气数据</h2>
+    <p>页面会根据公开的首都经纬度，向 Open-Meteo 请求当前温度与天气状态。请求中不包含摄像头画面、姓名或设备标识。Open-Meteo 的隐私规则请参阅其官方网站。</p>
+    <h2>分析和追踪</h2>
+    <p>本网站不接入广告、用户画像或第三方分析脚本。静态资源加载和天气请求会由对应 CDN 与天气服务按照其标准服务器日志规则处理。</p>
+    <h2>数据控制</h2>
+    <p>你可以随时使用浏览器的摄像头权限设置撤销授权。撤销后，鼠标拖拽和滚轮仍可继续浏览地球。</p>
+    <a class="back" href="./">返回星环地球</a>
+  </main>
+</body>
+</html>
