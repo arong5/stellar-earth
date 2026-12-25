@@ -1491,6 +1491,12 @@ function updateWorldLabels() {
   globeRoot.updateMatrixWorld();
   const cameraDirection = camera.position.clone().normalize();
   const viewport = new THREE.Vector2(innerWidth, innerHeight);
+  const weatherPanelRect = locationWeather.classList.contains("is-visible") ? locationWeather.getBoundingClientRect() : null;
+  const coversWeatherPanel = (x, y, width, height) => Boolean(weatherPanelRect)
+    && x + width * 0.5 > weatherPanelRect.left - 8
+    && x - width * 0.5 < weatherPanelRect.right + 8
+    && y + height * 0.5 > weatherPanelRect.top - 8
+    && y - height * 0.5 < weatherPanelRect.bottom + 8;
   const candidates = [];
 
   for (const item of runtime.countryLabels) {
@@ -1531,6 +1537,7 @@ function updateWorldLabels() {
     if (item.x < marginX || item.x > viewport.x - marginX || item.y < marginY || item.y > viewport.y - marginY) continue;
     if (item.x < 305 && item.y > viewport.y - 255) continue;
     if (item.x > viewport.x - 285 && item.y > viewport.y - 215) continue;
+    if (coversWeatherPanel(item.x, item.y, width, height)) continue;
     const box = {
       left: item.x - width / 2,
       right: item.x + width / 2,
@@ -1591,6 +1598,7 @@ function updateWorldLabels() {
     if (cityUsed >= Math.min(42, runtime.cityLabels.length)) break;
     const width = 138;
     const height = 18;
+    if (coversWeatherPanel(item.x, item.y, width, height)) continue;
     const box = {
       left: item.x - width / 2,
       right: item.x + width / 2,
