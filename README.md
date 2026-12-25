@@ -2,9 +2,11 @@
 
 一个使用原生 HTML / CSS / JavaScript、Three.js 与 MediaPipe Hands 构建的粒子地球手势交互网站。
 
+**在线演示**：https://arong5.github.io/stellar-earth/ ｜ **源码**：https://github.com/arong5/stellar-earth
+
 ## 直接上线
 
-生产版已经生成，推荐使用 Netlify Drop：
+已上线 GitHub Pages。也可以用 Netlify Drop 另建一份：
 
 1. 打开 [Netlify Drop](https://app.netlify.com/drop)。
 2. 将 `stellar-earth-website.zip` 拖入页面。
