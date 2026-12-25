@@ -11,6 +11,7 @@ const WORLD_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m
 const PHOTON_URL = "https://photon.komoot.io/api/";
 const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
 const WEATHER_REFRESH_MS = 10 * 60 * 1000;
+const CAPITAL_WEATHER_CACHE_KEY = "stellar.capital-weather.v1";
 const CAPITALS = window.CAPITAL_DATA?.capitals ?? [];
 const CITY_INDEX_URL = "./city-index.js?v=20260923-1";
 const CITY_TYPE_LABELS = ["首都", "行政中心", "州/省辖市", "县级中心", "区级中心", "城区/片区", "城市", "城镇"];
@@ -717,8 +718,29 @@ function createCapitalMaterial() {
   });
 }
 
+function readCachedCapitalWeather() {
+  try {
+    const raw = sessionStorage.getItem(CAPITAL_WEATHER_CACHE_KEY);
+    if (!raw) return null;
+    const cached = JSON.parse(raw);
+    if (!cached || !Array.isArray(cached.items) || !cached.items.length) return null;
+    if (Date.now() - Number(cached.at || 0) > WEATHER_REFRESH_MS) return null;
+    return cached;
+  } catch {
+    return null;
+  }
+}
+
 async function refreshWeather() {
   if (runtime.weatherLoading || runtime.capitals.length === 0) return;
+  const cached = readCachedCapitalWeather();
+  if (cached) {
+    runtime.weatherByIso = new Map(cached.items.map((item) => [item.id, item]));
+    runtime.weatherUpdatedAt = new Date(cached.at);
+    const time = runtime.weatherUpdatedAt.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+    dataStateText.textContent = `${runtime.countries.length} 个国家 · ${runtime.weatherByIso.size} 个首都实时天气 · ${time} 更新`;
+    return;
+  }
   runtime.weatherLoading = true;
   dataStateText.textContent = `正在获取 ${runtime.capitals.length} 个首都的实时天气`;
 
@@ -735,6 +757,11 @@ async function refreshWeather() {
     if (weather.size === 0) throw new Error("No weather data");
     runtime.weatherByIso = weather;
     runtime.weatherUpdatedAt = new Date();
+    try {
+      sessionStorage.setItem(CAPITAL_WEATHER_CACHE_KEY, JSON.stringify({ at: runtime.weatherUpdatedAt.getTime(), items: [...weather.values()] }));
+    } catch {
+      // sessionStorage can be unavailable in private / embedded contexts; the site still works without it.
+    }
     const time = runtime.weatherUpdatedAt.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
     dataStateText.textContent = `${runtime.countries.length} 个国家 · ${weather.size} 个首都实时天气 · ${time} 更新`;
   } catch (error) {
@@ -1419,7 +1446,7 @@ function updateCityRegion() {
 }
 
 async function refreshVisibleCityWeather(cities) {
-  const targets = cities.slice(0, 54);
+  const targets = cities.slice(0, 54).filter((city) => !runtime.cityWeatherById.has(city.id));
   if (!targets.length) return;
   const requestKey = targets.map((city) => city.id).join("|");
   if (runtime.cityWeatherLoading || requestKey === runtime.cityWeatherRequestKey) return;
@@ -1589,6 +1616,16 @@ function updateWorldLabels() {
     runtime.cityLabels[i].classList.remove("is-visible");
     runtime.cityLabels[i].style.opacity = "0";
   }
+}
+
+function countryLabelMarkup(item) {
+  const weather = item.weather;
+  const temperature = Number.isFinite(weather?.temperature) ? `${Math.round(weather.temperature)}°` : "--°";
+  const icon = weather?.icon || "◌";
+  const label = weather?.label || "天气加载中";
+  return `<div class="country-label-head"><strong>${escapeHtml(item.text)}</strong><span class="capital-star" aria-hidden="true">★</span></div>`
+    + `<div class="country-label-detail"><span class="capital-name">${escapeHtml(item.capital || "")}</span>`
+    + `<i class="weather-icon" aria-hidden="true">${icon}</i><b>${temperature}</b><small>${escapeHtml(label)}</small></div>`;
 }
 
 function cityLabelMarkup(city, weather) {
